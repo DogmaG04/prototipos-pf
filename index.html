@@ -3,45 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Noctalia Shell — Control de Surtidores</title>
+  <title>Celeron Control — Surtidores de Combustible</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app">
+
+  <!-- LOGIN -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-icon">C</div>
+        <h1>Celeron Control</h1>
+        <p>Sistema de Monitoreo de Surtidores</p>
+      </div>
+      <form class="login-form" id="loginForm">
+        <div class="login-field">
+          <label>Usuario</label>
+          <input type="text" id="loginUser" autocomplete="off" readonly>
+        </div>
+        <div class="login-field">
+          <label>Contrasena</label>
+          <input type="password" id="loginPass" autocomplete="off" readonly>
+        </div>
+        <button type="submit" class="login-btn" id="loginBtn">Iniciar Sesion</button>
+        <p class="login-hint">Acceso demo — credenciales pre-cargadas</p>
+      </form>
+    </div>
+  </div>
+
+  <div class="app" id="appMain" style="display:none">
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-icon">N</div>
+        <div class="brand-icon">C</div>
         <div class="brand-text">
-          <span>Noctalia Shell</span>
-          <span>Fuel Control</span>
+          <span>Celeron Control</span>
+          <span>Surtidores Bolivia</span>
         </div>
       </div>
       <nav class="sidebar-nav">
         <div class="nav-item active" data-screen="dashboard">
-          <span class="nav-icon">◈</span>
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
           <span>Dashboard</span>
         </div>
         <div class="nav-item" data-screen="surtidores">
-          <span class="nav-icon">▣</span>
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M15 10h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 4"/><path d="M3 22h12"/><circle cx="8" cy="10" r="1" fill="currentColor"/></svg>
+          </span>
           <span>Surtidores</span>
         </div>
         <div class="nav-item" data-screen="ventas">
-          <span class="nav-icon">▤</span>
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </span>
           <span>Ventas</span>
         </div>
         <div class="nav-item" data-screen="alertas">
-          <span class="nav-icon">⬥</span>
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </span>
           <span>Alertas</span>
         </div>
         <div class="nav-item" data-screen="reportes">
-          <span class="nav-icon">▥</span>
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </span>
           <span>Reportes</span>
         </div>
       </nav>
       <div class="sidebar-footer">
-        v1.0.0 — 2026
+        v1.0.0 — Precios ANH 2026
       </div>
     </aside>
 
@@ -51,7 +85,7 @@
       <div class="header-right">
         <div class="header-status">
           <span class="dot"></span>
-          <span>Sistema en línea</span>
+          <span>Sistema en linea</span>
         </div>
         <span id="headerTime">--:--:--</span>
       </div>
@@ -60,10 +94,9 @@
     <!-- MAIN -->
     <main class="main">
 
-      <!-- ════════════════════ DASHBOARD ════════════════════ -->
+      <!-- DASHBOARD -->
       <div class="screen active" id="screen-dashboard">
         <div class="kpi-grid" id="kpiGrid"></div>
-
         <div class="two-col">
           <div class="section">
             <div class="section-header">
@@ -73,17 +106,16 @@
               <table>
                 <thead>
                   <tr>
-                    <th>Código</th>
-                    <th>Ubicación</th>
+                    <th>Codigo</th>
+                    <th>Ubicacion</th>
                     <th>Estado</th>
-                    <th>Diésel</th>
+                    <th>Disel Oil</th>
                   </tr>
                 </thead>
                 <tbody id="dashSurtidores"></tbody>
               </table>
             </div>
           </div>
-
           <div class="section">
             <div class="section-header">
               <span class="section-title">Alertas Recientes</span>
@@ -94,12 +126,12 @@
         </div>
       </div>
 
-      <!-- ════════════════════ SURTIDORES ════════════════════ -->
+      <!-- SURTIDORES -->
       <div class="screen" id="screen-surtidores">
         <div class="surtidor-grid" id="surtidorGrid"></div>
       </div>
 
-      <!-- ════════════════════ VENTAS ════════════════════ -->
+      <!-- VENTAS -->
       <div class="screen" id="screen-ventas">
         <div class="kpi-grid" id="ventasKpi" style="margin-bottom:20px;"></div>
         <div class="section-header">
@@ -115,7 +147,7 @@
                 <th>Surtidor</th>
                 <th>Combustible</th>
                 <th>Litros</th>
-                <th>Total</th>
+                <th>Total (Bs.)</th>
               </tr>
             </thead>
             <tbody id="ventasTable"></tbody>
@@ -124,19 +156,18 @@
         </div>
       </div>
 
-      <!-- ════════════════════ ALERTAS ════════════════════ -->
+      <!-- ALERTAS -->
       <div class="screen" id="screen-alertas">
         <div class="filters" id="alertFilters"></div>
         <div class="alert-list" id="alertFullList"></div>
       </div>
 
-      <!-- ════════════════════ REPORTES ════════════════════ -->
+      <!-- REPORTES -->
       <div class="screen" id="screen-reportes">
         <div class="section-header">
           <span class="section-title">Resumen por Combustible</span>
         </div>
         <div class="report-grid" id="reportCombustible"></div>
-
         <div class="section-header" style="margin-top:8px;">
           <span class="section-title">Resumen por Surtidor</span>
         </div>

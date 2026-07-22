@@ -1,40 +1,84 @@
 (() => {
   "use strict";
 
-  /* ── HELPERS ── */
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => document.querySelectorAll(sel);
-  const fmt = (n) => n.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
-  const fmtNum = (n) => n.toLocaleString("es-MX", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-  function getCombName(id) {
-    const c = COMBUSTIBLES.find((x) => x.id === id);
-    return c ? c.nombre : "—";
+  /* ═══════════════════════════════════════════
+     LOGIN
+     ═══════════════════════════════════════════ */
+  function initLogin() {
+    const overlay = $("#loginOverlay");
+    const appMain = $("#appMain");
+    const userInput = $("#loginUser");
+    const passInput = $("#loginPass");
+    const loginForm = $("#loginForm");
+    const loginBtn = $("#loginBtn");
+
+    const USER = "operador";
+    const PASS = "CELERON2026";
+    let typing = true;
+
+    function typeText(el, text, i, cb) {
+      if (i < text.length) {
+        el.value += text[i];
+        setTimeout(() => typeText(el, text, i + 1, cb), 60 + Math.random() * 40);
+      } else {
+        cb();
+      }
+    }
+
+    loginBtn.disabled = true;
+
+    typeText(userInput, USER, 0, () => {
+      setTimeout(() => {
+        typeText(passInput, PASS, 0, () => {
+          typing = false;
+          loginBtn.disabled = false;
+        });
+      }, 300);
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (typing) return;
+      loginBtn.textContent = "Ingresando...";
+      loginBtn.disabled = true;
+
+      setTimeout(() => {
+        overlay.classList.add("hidden");
+        appMain.style.display = "";
+        setTimeout(() => overlay.remove(), 500);
+      }, 600);
+    });
+
+    setTimeout(() => {
+      if (!loginBtn.disabled) loginForm.dispatchEvent(new Event("submit"));
+    }, 200);
   }
+
+  initLogin();
+
+  const fmt = (n) => "Bs. " + n.toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtNum = (n) => n.toLocaleString("es-BO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
   function getCombColor(id) {
     const c = COMBUSTIBLES.find((x) => x.id === id);
-    return c ? c.color : "#6c7086";
-  }
-  function getCombPrecio(id) {
-    const c = COMBUSTIBLES.find((x) => x.id === id);
-    return c ? c.precioLitro : 0;
+    return c ? c.color : "#6b7280";
   }
 
   function getNivelClass(nivel) {
     return nivel <= 20 ? "low" : "";
   }
+
   function getNivelColor(nivel) {
-    if (nivel <= 20) return "var(--red)";
-    if (nivel <= 40) return "var(--amber)";
-    return "var(--cyan)";
+    if (nivel <= 20) return "var(--danger)";
+    if (nivel <= 40) return "var(--warning)";
+    return "var(--primary)";
   }
 
   function statusTagClass(estado) {
-    const map = {
-      activo: "activo",
-      mantenimiento: "mantenimiento",
-      "fuera de servicio": "fuera-de-servicio",
-    };
+    const map = { activo: "activo", mantenimiento: "mantenimiento", "fuera de servicio": "fuera-de-servicio" };
     return map[estado] || "";
   }
 
@@ -62,7 +106,7 @@
   /* ── CLOCK ── */
   function updateClock() {
     const now = new Date();
-    $("#headerTime").textContent = now.toLocaleTimeString("es-MX", { hour12: false });
+    $("#headerTime").textContent = now.toLocaleTimeString("es-BO", { hour12: false });
   }
   updateClock();
   setInterval(updateClock, 1000);
@@ -79,46 +123,44 @@
     $("#kpiGrid").innerHTML = `
       <div class="kpi-card">
         <span class="kpi-label">Ventas Hoy</span>
-        <span class="kpi-value cyan">${fmt(totalVentas)}</span>
+        <span class="kpi-value primary">${fmt(totalVentas)}</span>
         <span class="kpi-sub">${VENTAS.length} transacciones</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Litros Vendidos</span>
-        <span class="kpi-value mint">${fmtNum(totalLitros)}</span>
-        <span class="kpi-sub">3 combustibles</span>
+        <span class="kpi-value success">${fmtNum(totalLitros)} L</span>
+        <span class="kpi-sub">3 tipos de combustible</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Surtidores Activos</span>
-        <span class="kpi-value amber">${activos} / ${SURTIDORES.length}</span>
+        <span class="kpi-value warning">${activos} / ${SURTIDORES.length}</span>
         <span class="kpi-sub">${SURTIDORES.length - activos} inactivos</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Alertas Críticas</span>
-        <span class="kpi-value red">${criticas}</span>
+        <span class="kpi-value danger">${criticas}</span>
         <span class="kpi-sub">${ALERTAS.length} total</span>
       </div>
     `;
 
-    /* tabla surtidores */
     $("#dashSurtidores").innerHTML = SURTIDORES.map((s) => {
       const diesel = s.surtidos.find((x) => x.combustibleId === 3);
       const pct = diesel ? diesel.nivel : 0;
       return `<tr>
-        <td style="color:var(--text-bright);font-weight:600">${s.codigo}</td>
-        <td>${s.ubicacion}</td>
+        <td style="font-weight:600">${s.codigo}</td>
+        <td style="color:var(--text-secondary)">${s.ubicacion}</td>
         <td><span class="status-tag ${statusTagClass(s.estado)}">${s.estado}</span></td>
         <td>
-          <div style="display:flex;align-items:center;gap:8px">
-            <div class="gauge-bar-track" style="width:80px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="gauge-bar-track" style="width:100px">
               <div class="gauge-bar-fill ${getNivelClass(pct)}" style="width:${pct}%;background:${getNivelColor(pct)}"></div>
             </div>
-            <span style="font-size:11px;color:var(--text-dim)">${pct}%</span>
+            <span style="font-size:12px;color:var(--text-secondary);font-weight:500">${pct}%</span>
           </div>
         </td>
       </tr>`;
     }).join("");
 
-    /* alertas recientes (últimas 5) */
     const recentAlerts = ALERTAS.slice(0, 5);
     $("#alertCountBadge").textContent = ALERTAS.length + " total";
     $("#dashAlertas").innerHTML = recentAlerts.map((a) => `
@@ -144,11 +186,12 @@
         const c = COMBUSTIBLES.find((x) => x.id === st.combustibleId);
         if (!c) return "";
         const pct = st.nivel;
+        const litrosAct = fmtNum(pct * st.capacidad / 100);
         return `
           <div class="gauge-item">
             <div class="gauge-label">
               <span class="name" style="color:${c.color}">${c.nombre}</span>
-              <span class="pct">${pct}% · ${fmtNum(pct * st.capacidad / 100)} L</span>
+              <span class="pct">${pct}% · ${litrosAct} L</span>
             </div>
             <div class="gauge-bar-track">
               <div class="gauge-bar-fill ${getNivelClass(pct)}" style="width:${pct}%;background:${getNivelColor(pct)}"></div>
@@ -162,7 +205,7 @@
             <span class="code">${s.codigo}</span>
             <span class="status-tag ${statusTagClass(s.estado)}">${s.estado}</span>
           </div>
-          <div class="location" style="font-size:10px;color:var(--text-dim);margin-bottom:14px">${s.ubicacion}</div>
+          <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:16px">${s.ubicacion}</div>
           <div class="gauge-list">${gauges}</div>
         </div>`;
     }).join("");
@@ -179,19 +222,19 @@
     $("#ventasKpi").innerHTML = `
       <div class="kpi-card">
         <span class="kpi-label">Total Ventas</span>
-        <span class="kpi-value cyan">${fmt(totalVentas)}</span>
+        <span class="kpi-value primary">${fmt(totalVentas)}</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Total Litros</span>
-        <span class="kpi-value mint">${fmtNum(totalLitros)}</span>
+        <span class="kpi-value success">${fmtNum(totalLitros)} L</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Ticket Promedio</span>
-        <span class="kpi-value amber">${fmt(promedio)}</span>
+        <span class="kpi-value warning">${fmt(promedio)}</span>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">Transacciones</span>
-        <span class="kpi-value" style="color:var(--text-bright)">${VENTAS.length}</span>
+        <span class="kpi-value">${VENTAS.length}</span>
       </div>
     `;
 
@@ -199,19 +242,19 @@
 
     $("#ventasTable").innerHTML = VENTAS.map((v, i) => `
       <tr>
-        <td style="color:var(--text-dim)">${i + 1}</td>
+        <td style="color:var(--text-tertiary)">${i + 1}</td>
         <td>${v.fecha}</td>
         <td style="font-weight:600">${v.surtidor}</td>
-        <td><span style="color:${getCombColor(v.combustibleId)}">${v.combustible}</span></td>
-        <td>${fmtNum(v.litros)}</td>
-        <td style="color:var(--text-bright);font-weight:500">${fmt(v.total)}</td>
+        <td><span style="color:${getCombColor(v.combustibleId)};font-weight:500">${v.combustible}</span></td>
+        <td>${fmtNum(v.litros)} L</td>
+        <td style="font-weight:600">${fmt(v.total)}</td>
       </tr>
     `).join("");
 
     $("#ventasFoot").innerHTML = `
       <tr class="table-total-row">
         <td colspan="4">TOTAL</td>
-        <td>${fmtNum(totalLitros)}</td>
+        <td>${fmtNum(totalLitros)} L</td>
         <td>${fmt(totalVentas)}</td>
       </tr>`;
   }
@@ -223,6 +266,7 @@
 
   function renderAlertFilters() {
     const tipos = ["todas", "critica", "advertencia", "info"];
+    const labels = { todas: "Todas", critica: "Crítica", advertencia: "Advertencia", info: "Info" };
     const counts = {};
     tipos.forEach((t) => {
       counts[t] = t === "todas" ? ALERTAS.length : ALERTAS.filter((a) => a.tipo === t).length;
@@ -230,7 +274,7 @@
 
     $("#alertFilters").innerHTML = tipos.map((t) => `
       <button class="filter-btn ${t === alertFilter ? "active" : ""}" data-filter="${t}">
-        ${t === "todas" ? "Todas" : t.charAt(0).toUpperCase() + t.slice(1)} (${counts[t]})
+        ${labels[t]} (${counts[t]})
       </button>
     `).join("");
 
@@ -249,7 +293,7 @@
     if (filtered.length === 0) {
       $("#alertFullList").innerHTML = `
         <div class="empty-state">
-          <div class="empty-icon">⬥</div>
+          <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
           <p>No hay alertas de este tipo</p>
         </div>`;
       return;
@@ -278,7 +322,6 @@
      REPORTES
      ═══════════════════════════════════════════ */
   function renderReportes() {
-    /* por combustible */
     const porComb = COMBUSTIBLES.map((c) => {
       const ventasC = VENTAS.filter((v) => v.combustibleId === c.id);
       const litros = ventasC.reduce((a, v) => a + v.litros, 0);
@@ -293,13 +336,12 @@
           <span style="color:${c.color}">${c.nombre}</span>
         </div>
         <div class="report-stat"><span class="label">Precio / litro</span><span class="value">${fmt(c.precioLitro)}</span></div>
-        <div class="report-stat"><span class="label">Litros vendidos</span><span class="value">${fmtNum(c.litros)}</span></div>
+        <div class="report-stat"><span class="label">Litros vendidos</span><span class="value">${fmtNum(c.litros)} L</span></div>
         <div class="report-stat"><span class="label">Total en ventas</span><span class="value">${fmt(c.total)}</span></div>
         <div class="report-stat"><span class="label">Transacciones</span><span class="value">${c.transacciones}</span></div>
       </div>
     `).join("");
 
-    /* por surtidor */
     const porSurt = SURTIDORES.filter((s) => s.estado !== "fuera de servicio").map((s) => {
       const ventasS = VENTAS.filter((v) => v.surtidorId === s.id);
       const litros = ventasS.reduce((a, v) => a + v.litros, 0);
@@ -319,7 +361,7 @@
     $("#reportSurtidor").innerHTML = porSurt.map((s) => {
       const rows = s.porComb.map((c) => `
         <div class="report-stat">
-          <span class="label" style="color:${c.color}">${c.nombre}</span>
+          <span class="label" style="color:${c.color};font-weight:500">${c.nombre}</span>
           <span class="value">${fmtNum(c.litros)} L — ${fmt(c.total)}</span>
         </div>
       `).join("");
@@ -331,9 +373,9 @@
             <span class="status-tag ${statusTagClass(s.estado)}">${s.estado}</span>
           </div>
           <div class="report-stat"><span class="label">Ventas totales</span><span class="value">${fmt(s.total)}</span></div>
-          <div class="report-stat"><span class="label">Litros totales</span><span class="value">${fmtNum(s.litros)}</span></div>
+          <div class="report-stat"><span class="label">Litros totales</span><span class="value">${fmtNum(s.litros)} L</span></div>
           <div class="report-stat"><span class="label">Transacciones</span><span class="value">${s.transacciones}</span></div>
-          <div style="border-top:1px solid var(--border);margin:8px 0"></div>
+          <div style="border-top:1px solid var(--border);margin:10px 0"></div>
           ${rows}
         </div>`;
     }).join("");
