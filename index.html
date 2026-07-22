@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noctalia Shell — Control de Surtidores</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">N</div>
+        <div class="brand-text">
+          <span>Noctalia Shell</span>
+          <span>Fuel Control</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-screen="dashboard">
+          <span class="nav-icon">◈</span>
+          <span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-screen="surtidores">
+          <span class="nav-icon">▣</span>
+          <span>Surtidores</span>
+        </div>
+        <div class="nav-item" data-screen="ventas">
+          <span class="nav-icon">▤</span>
+          <span>Ventas</span>
+        </div>
+        <div class="nav-item" data-screen="alertas">
+          <span class="nav-icon">⬥</span>
+          <span>Alertas</span>
+        </div>
+        <div class="nav-item" data-screen="reportes">
+          <span class="nav-icon">▥</span>
+          <span>Reportes</span>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        v1.0.0 — 2026
+      </div>
+    </aside>
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-title" id="headerTitle">Dashboard</div>
+      <div class="header-right">
+        <div class="header-status">
+          <span class="dot"></span>
+          <span>Sistema en línea</span>
+        </div>
+        <span id="headerTime">--:--:--</span>
+      </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- ════════════════════ DASHBOARD ════════════════════ -->
+      <div class="screen active" id="screen-dashboard">
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="two-col">
+          <div class="section">
+            <div class="section-header">
+              <span class="section-title">Estado de Surtidores</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Ubicación</th>
+                    <th>Estado</th>
+                    <th>Diésel</th>
+                  </tr>
+                </thead>
+                <tbody id="dashSurtidores"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <span class="section-title">Alertas Recientes</span>
+              <span class="section-badge" id="alertCountBadge"></span>
+            </div>
+            <div class="alert-list" id="dashAlertas"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════════════════════ SURTIDORES ════════════════════ -->
+      <div class="screen" id="screen-surtidores">
+        <div class="surtidor-grid" id="surtidorGrid"></div>
+      </div>
+
+      <!-- ════════════════════ VENTAS ════════════════════ -->
+      <div class="screen" id="screen-ventas">
+        <div class="kpi-grid" id="ventasKpi" style="margin-bottom:20px;"></div>
+        <div class="section-header">
+          <span class="section-title">Registro de Ventas</span>
+          <span class="section-badge" id="ventasCountBadge"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Fecha</th>
+                <th>Surtidor</th>
+                <th>Combustible</th>
+                <th>Litros</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="ventasTable"></tbody>
+            <tfoot id="ventasFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- ════════════════════ ALERTAS ════════════════════ -->
+      <div class="screen" id="screen-alertas">
+        <div class="filters" id="alertFilters"></div>
+        <div class="alert-list" id="alertFullList"></div>
+      </div>
+
+      <!-- ════════════════════ REPORTES ════════════════════ -->
+      <div class="screen" id="screen-reportes">
+        <div class="section-header">
+          <span class="section-title">Resumen por Combustible</span>
+        </div>
+        <div class="report-grid" id="reportCombustible"></div>
+
+        <div class="section-header" style="margin-top:8px;">
+          <span class="section-title">Resumen por Surtidor</span>
+        </div>
+        <div class="report-surtidor-grid" id="reportSurtidor"></div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
