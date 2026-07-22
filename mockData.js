@@ -12,7 +12,7 @@ const SURTIMIENTOS = [
 
 const SURTIDORES = [
   {
-    id: 1, codigo: "S-001", ubicacion: "Isla 1 — Villa Fátima", estado: "activo",
+    id: 1, codigo: "S-001", ubicacion: "Bomba 1 — Villa Fátima", estado: "activo",
     surtidos: [
       { combustibleId: 1, nivel: 72, capacidad: 10000 },
       { combustibleId: 2, nivel: 45, capacidad: 8000 },
@@ -20,7 +20,7 @@ const SURTIDORES = [
     ],
   },
   {
-    id: 2, codigo: "S-002", ubicacion: "Isla 1 — Villa Fátima", estado: "activo",
+    id: 2, codigo: "S-002", ubicacion: "Bomba 1 — Villa Fátima", estado: "activo",
     surtidos: [
       { combustibleId: 1, nivel: 55, capacidad: 10000 },
       { combustibleId: 2, nivel: 30, capacidad: 8000 },
@@ -28,7 +28,7 @@ const SURTIDORES = [
     ],
   },
   {
-    id: 3, codigo: "S-003", ubicacion: "Isla 2 — Zona Sur", estado: "activo",
+    id: 3, codigo: "S-003", ubicacion: "Bomba 2 — Zona Sur", estado: "activo",
     surtidos: [
       { combustibleId: 1, nivel: 90, capacidad: 10000 },
       { combustibleId: 2, nivel: 67, capacidad: 8000 },
@@ -36,7 +36,7 @@ const SURTIDORES = [
     ],
   },
   {
-    id: 4, codigo: "S-004", ubicacion: "Isla 2 — Zona Sur", estado: "mantenimiento",
+    id: 4, codigo: "S-004", ubicacion: "Bomba 2 — Zona Sur", estado: "mantenimiento",
     surtidos: [
       { combustibleId: 1, nivel: 15, capacidad: 10000 },
       { combustibleId: 2, nivel: 8, capacidad: 8000 },
@@ -44,7 +44,7 @@ const SURTIDORES = [
     ],
   },
   {
-    id: 5, codigo: "S-005", ubicacion: "Isla 3 — Cochabamba", estado: "activo",
+    id: 5, codigo: "S-005", ubicacion: "Bomba 3 — Cochabamba", estado: "activo",
     surtidos: [
       { combustibleId: 1, nivel: 38, capacidad: 10000 },
       { combustibleId: 2, nivel: 60, capacidad: 8000 },
@@ -52,7 +52,7 @@ const SURTIDORES = [
     ],
   },
   {
-    id: 6, codigo: "S-006", ubicacion: "Isla 3 — Cochabamba", estado: "fuera de servicio",
+    id: 6, codigo: "S-006", ubicacion: "Bomba 3 — Cochabamba", estado: "fuera de servicio",
     surtidos: [
       { combustibleId: 1, nivel: 0, capacidad: 10000 },
       { combustibleId: 2, nivel: 0, capacidad: 8000 },

@@ -191,7 +191,7 @@
           <div class="gauge-item">
             <div class="gauge-label">
               <span class="name" style="color:${c.color}">${c.nombre}</span>
-              <span class="pct">${pct}% · ${litrosAct} L</span>
+              <span class="pct">${pct}% — ${litrosAct} L</span>
             </div>
             <div class="gauge-bar-track">
               <div class="gauge-bar-fill ${getNivelClass(pct)}" style="width:${pct}%;background:${getNivelColor(pct)}"></div>
@@ -201,12 +201,12 @@
 
       return `
         <div class="surtidor-card">
-          <div class="surtidor-card-header">
+          <div class="surtidor-card-top">
             <span class="code">${s.codigo}</span>
+            <span class="location">${s.ubicacion}</span>
             <span class="status-tag ${statusTagClass(s.estado)}">${s.estado}</span>
           </div>
-          <div style="font-size:12px;color:var(--text-tertiary);margin-bottom:16px">${s.ubicacion}</div>
-          <div class="gauge-list">${gauges}</div>
+          <div class="gauge-row">${gauges}</div>
         </div>`;
     }).join("");
   }
@@ -382,11 +382,224 @@
   }
 
   /* ═══════════════════════════════════════════
+     CHARTS
+     ═══════════════════════════════════════════ */
+  const chartInstances = [];
+
+  function destroyCharts() {
+    chartInstances.forEach((c) => c.destroy());
+    chartInstances.length = 0;
+  }
+
+  function chartDefaults() {
+    Chart.defaults.color = "#9393a0";
+    Chart.defaults.borderColor = "#2a2a36";
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.pointStyleWidth = 8;
+    Chart.defaults.plugins.legend.labels.padding = 16;
+  }
+
+  function renderDashCharts() {
+    const porComb = COMBUSTIBLES.map((c) => ({
+      nombre: c.nombre,
+      litros: VENTAS.filter((v) => v.combustibleId === c.id).reduce((a, v) => a + v.litros, 0),
+      color: c.color,
+    }));
+
+    chartInstances.push(
+      new Chart(document.getElementById("chartDashCombustible"), {
+        type: "bar",
+        data: {
+          labels: porComb.map((c) => c.nombre),
+          datasets: [
+            {
+              label: "Litros",
+              data: porComb.map((c) => c.litros),
+              backgroundColor: porComb.map((c) => c.color + "99"),
+              borderColor: porComb.map((c) => c.color),
+              borderWidth: 1.5,
+              borderRadius: 6,
+              barPercentage: 0.6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: "#2a2a3644" } },
+            x: { grid: { display: false } },
+          },
+        },
+      })
+    );
+
+    const porEstado = {};
+    SURTIDORES.forEach((s) => {
+      porEstado[s.estado] = (porEstado[s.estado] || 0) + 1;
+    });
+    const estadoColors = {
+      activo: "#34d399",
+      mantenimiento: "#fbbf24",
+      "fuera de servicio": "#f87171",
+    };
+    const estadoLabels = Object.keys(porEstado);
+
+    chartInstances.push(
+      new Chart(document.getElementById("chartDashEstado"), {
+        type: "doughnut",
+        data: {
+          labels: estadoLabels.map((e) => e.charAt(0).toUpperCase() + e.slice(1)),
+          datasets: [
+            {
+              data: estadoLabels.map((e) => porEstado[e]),
+              backgroundColor: estadoLabels.map((e) => estadoColors[e] || "#6b7280"),
+              borderWidth: 0,
+              hoverOffset: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "65%",
+          plugins: {
+            legend: { position: "bottom" },
+          },
+        },
+      })
+    );
+  }
+
+  function renderVentasChart() {
+    const horas = {};
+    VENTAS.forEach((v) => {
+      const h = v.fecha.split(" ")[1]?.split(":")[0] || "00";
+      horas[h] = (horas[h] || 0) + v.total;
+    });
+    const sorted = Object.keys(horas).sort();
+    const labels = sorted.map((h) => h + ":00");
+    const data = sorted.map((h) => horas[h]);
+
+    chartInstances.push(
+      new Chart(document.getElementById("chartVentasHora"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Ventas (Bs.)",
+              data,
+              borderColor: "#4d7cfe",
+              backgroundColor: "rgba(77,124,254,0.1)",
+              fill: true,
+              tension: 0.4,
+              pointRadius: 4,
+              pointBackgroundColor: "#4d7cfe",
+              pointBorderColor: "#121218",
+              pointBorderWidth: 2,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: "#2a2a3644" } },
+            x: { grid: { display: false } },
+          },
+        },
+      })
+    );
+  }
+
+  function renderReportCharts() {
+    const porComb = COMBUSTIBLES.map((c) => ({
+      nombre: c.nombre,
+      litros: VENTAS.filter((v) => v.combustibleId === c.id).reduce((a, v) => a + v.litros, 0),
+      color: c.color,
+    }));
+
+    chartInstances.push(
+      new Chart(document.getElementById("chartReportCombustible"), {
+        type: "bar",
+        data: {
+          labels: porComb.map((c) => c.nombre),
+          datasets: [
+            {
+              label: "Litros",
+              data: porComb.map((c) => c.litros),
+              backgroundColor: porComb.map((c) => c.color + "99"),
+              borderColor: porComb.map((c) => c.color),
+              borderWidth: 1.5,
+              borderRadius: 6,
+              barPercentage: 0.5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: "y",
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: "#2a2a3644" } },
+            y: { grid: { display: false } },
+          },
+        },
+      })
+    );
+
+    const surts = SURTIDORES.filter((s) => s.estado !== "fuera de servicio");
+    const ventasPorSurt = surts.map((s) => ({
+      codigo: s.codigo,
+      total: VENTAS.filter((v) => v.surtidorId === s.id).reduce((a, v) => a + v.total, 0),
+    }));
+
+    chartInstances.push(
+      new Chart(document.getElementById("chartReportSurtidor"), {
+        type: "bar",
+        data: {
+          labels: ventasPorSurt.map((s) => s.codigo),
+          datasets: [
+            {
+              label: "Ventas (Bs.)",
+              data: ventasPorSurt.map((s) => s.total),
+              backgroundColor: "#4d7cfe99",
+              borderColor: "#4d7cfe",
+              borderWidth: 1.5,
+              borderRadius: 6,
+              barPercentage: 0.6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, grid: { color: "#2a2a3644" } },
+            x: { grid: { display: false } },
+          },
+        },
+      })
+    );
+  }
+
+  /* ═══════════════════════════════════════════
      INIT
      ═══════════════════════════════════════════ */
+  chartDefaults();
   renderDashboard();
   renderSurtidores();
   renderVentas();
   renderAlertas();
   renderReportes();
+  renderDashCharts();
+  renderVentasChart();
+  renderReportCharts();
 })();

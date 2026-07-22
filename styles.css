@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 *, *::before, *::after {
   margin: 0;
@@ -30,7 +30,7 @@
 
 html, body {
   height: 100%;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
@@ -461,7 +461,7 @@ html, body {
 /* ── SURTIDOR CARDS ── */
 .surtidor-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
 }
 
@@ -477,24 +477,29 @@ html, body {
   background: var(--surface-hover);
 }
 
-.surtidor-card-header {
+.surtidor-card-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
 }
 
-.surtidor-card-header .code {
+.surtidor-card-top .code {
   font-size: 18px;
   font-weight: 700;
   color: var(--text);
 }
 
-.gauge-list {
-  display: flex;
-  flex-direction: column;
+.surtidor-card-top .location {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.gauge-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
@@ -506,12 +511,13 @@ html, body {
 
 .gauge-item .gauge-label {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 2px;
   font-size: 12px;
 }
 
 .gauge-item .gauge-label .name {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text);
 }
 
@@ -743,11 +749,32 @@ html, body {
   gap: 16px;
 }
 
+/* ── CHARTS ── */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.chart-box {
+  position: relative;
+  width: 100%;
+  height: 260px;
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width: 1200px) {
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-  .surtidor-grid { grid-template-columns: repeat(2, 1fr); }
   .report-grid { grid-template-columns: 1fr 1fr; }
+  .chart-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 768px) {
@@ -761,6 +788,7 @@ html, body {
   .main { padding: 20px 16px; }
   .kpi-grid { grid-template-columns: 1fr; }
   .surtidor-grid { grid-template-columns: 1fr; }
+  .gauge-row { grid-template-columns: 1fr; }
   .report-grid { grid-template-columns: 1fr; }
   .report-surtidor-grid { grid-template-columns: 1fr; }
   .two-col { grid-template-columns: 1fr; }
